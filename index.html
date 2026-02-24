@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Satish | Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f2f7ff;
+      --ink: #132238;
+      --muted: #4a5f78;
+      --card: #ffffffd9;
+      --brand-1: #00a6fb;
+      --brand-2: #06d6a0;
+      --brand-3: #ff7a59;
+      --ring: #d8ebff;
+      --shadow: 0 18px 38px rgba(16, 41, 74, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Manrope", "Avenir Next", "Trebuchet MS", sans-serif;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 8% 0%, #d2efff 0, transparent 36%),
+        radial-gradient(circle at 100% 28%, #d8ffe8 0, transparent 35%),
+        linear-gradient(145deg, #eef6ff 0%, #f9fcff 36%, #f4fbf6 100%);
+      min-height: 100vh;
+    }
+
+    .grid {
+      position: fixed;
+      inset: 0;
+      background-image: linear-gradient(rgba(35, 90, 140, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(35, 90, 140, 0.06) 1px, transparent 1px);
+      background-size: 36px 36px;
+      mask-image: radial-gradient(circle at center, black 38%, transparent 92%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      width: min(1060px, 92vw);
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      padding: 26px 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-family: "Sora", sans-serif;
+      font-size: clamp(20px, 2.4vw, 28px);
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .chip {
+      border: 2px solid var(--ring);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 26px;
+      margin: 18px 0 24px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid #fff;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(2px);
+    }
+
+    .hero-left {
+      padding: clamp(24px, 4vw, 42px);
+    }
+
+    h1 {
+      font-family: "Sora", sans-serif;
+      margin: 0;
+      font-size: clamp(34px, 5.7vw, 62px);
+      line-height: 1.02;
+      letter-spacing: -1px;
+    }
+
+    .accent {
+      background: linear-gradient(90deg, var(--brand-1), var(--brand-2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .lead {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: clamp(16px, 1.9vw, 20px);
+      line-height: 1.62;
+      max-width: 58ch;
+    }
+
+    .cta-row {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(120deg, #1a9dff, #00bfa0);
+      box-shadow: 0 10px 20px rgba(0, 145, 255, 0.2);
+    }
+
+    .btn-light {
+      background: #fff;
+      border: 2px solid var(--ring);
+      color: #215077;
+    }
+
+    .hero-right {
+      padding: 22px;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+    }
+
+    .mini {
+      background: #fff;
+      border: 2px solid #e7f0ff;
+      border-radius: 16px;
+      padding: 14px;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .mini:nth-child(2) { animation-delay: .35s; }
+    .mini:nth-child(3) { animation-delay: .7s; }
+
+    .mini h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: #184970;
+    }
+
+    .mini p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    section {
+      margin: 18px 0;
+      padding: clamp(20px, 3.5vw, 28px);
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-family: "Sora", sans-serif;
+      font-size: clamp(24px, 3.2vw, 34px);
+    }
+
+    .muted {
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .projects {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .project {
+      border: 2px solid #e7f0ff;
+      border-radius: 18px;
+      padding: 16px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .project h3 {
+      margin: 0;
+      font-size: 18px;
+      color: #153f64;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      background: #f1f8ff;
+      border: 1px solid #dbeeff;
+      color: #215a84;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+    }
+
+    .project a {
+      margin-top: auto;
+      text-decoration: none;
+      color: #0f84dc;
+      font-weight: 800;
+    }
+
+    .about-list {
+      margin: 14px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    footer {
+      text-align: center;
+      padding: 26px 0 40px;
+      color: #5a6d82;
+      font-size: 14px;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @media (max-width: 920px) {
+      .hero { grid-template-columns: 1fr; }
+      .projects { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 620px) {
+      .projects { grid-template-columns: 1fr; }
+      .btn { width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid" aria-hidden="true"></div>
+  <div class="wrap">
+    <header>
+      <div class="logo">Satish.dev</div>
+      <div class="chip">Builder | Parent | Problem Solver</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <article class="hero-left card">
+          <h1>
+            Satish<br>
+            <span class="accent">Creative Software Builder</span>
+          </h1>
+          <p class="lead">
+            I build practical digital experiences that are both useful and fun. I enjoy creating fast web apps,
+            improving developer workflows, and designing playful tools that help kids learn.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#projects">View Projects</a>
+            <a class="btn btn-light" href="#contact">Contact</a>
+          </div>
+        </article>
+
+        <aside class="hero-right card" aria-label="Highlights">
+          <div class="mini">
+            <h3>Hands-on Maker</h3>
+            <p>From idea to working prototype quickly, with clean and practical implementation.</p>
+          </div>
+          <div class="mini">
+            <h3>Family-first Creativity</h3>
+            <p>I build learning experiences that feel playful, friendly, and accessible for children.</p>
+          </div>
+          <div class="mini">
+            <h3>AI-assisted Workflow</h3>
+            <p>I use modern tooling to iterate faster while keeping quality and clarity high.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="card" id="about">
+        <h2 class="section-title">About Me</h2>
+        <p class="muted">
+          I am a builder who likes to turn ideas into interactive products. My style is practical, visual, and user-focused.
+          I value simple interfaces, smooth animation, and experiences that teach while entertaining.
+        </p>
+        <ul class="about-list">
+          <li>I like building responsive web interfaces that work well on desktop and mobile.</li>
+          <li>I focus on clarity, speed, and thoughtful user interactions.</li>
+          <li>I enjoy blending technology with education and creativity.</li>
+        </ul>
+      </section>
+
+      <section class="card" id="projects">
+        <h2 class="section-title">Featured Projects</h2>
+        <p class="muted">A sample of work based on what I know about your interests and recent builds.</p>
+
+        <div class="projects">
+          <article class="project">
+            <h3>Alphabet Balloon Adventure</h3>
+            <p class="muted">An animated educational game for young children with Hindi voice prompts and letter matching.</p>
+            <div class="tag-row">
+              <span class="tag">HTML/CSS/JS</span>
+              <span class="tag">Kids Learning</span>
+              <span class="tag">Speech Synthesis</span>
+            </div>
+            <a href="./alphabet-game.html">Open Project</a>
+          </article>
+
+          <article class="project">
+            <h3>Interactive UI Experiments</h3>
+            <p class="muted">Colorful, motion-rich web experiences focused on joyful interactions and usability.</p>
+            <div class="tag-row">
+              <span class="tag">Frontend</span>
+              <span class="tag">Animation</span>
+              <span class="tag">Responsive Design</span>
+            </div>
+            <a href="#">Add project link</a>
+          </article>
+
+          <article class="project">
+            <h3>Automation-first Workflows</h3>
+            <p class="muted">Developer workflows that reduce manual effort and improve consistency in everyday tasks.</p>
+            <div class="tag-row">
+              <span class="tag">Productivity</span>
+              <span class="tag">Tooling</span>
+              <span class="tag">Engineering</span>
+            </div>
+            <a href="#">Add project link</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="card" id="contact">
+        <h2 class="section-title">Contact</h2>
+        <p class="muted">
+          Want to collaborate or discuss a project? Add your real links below and this section is ready to share.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-light" href="mailto:you@example.com">Email</a>
+          <a class="btn btn-light" href="https://github.com/" target="_blank" rel="noreferrer">GitHub</a>
+          <a class="btn btn-light" href="https://www.linkedin.com/" target="_blank" rel="noreferrer">LinkedIn</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Built with intent and creativity. Update links and project details to make it fully yours.
+    </footer>
+  </div>
+</body>
+</html>

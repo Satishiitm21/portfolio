@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alphabet Balloon Adventure</title>
+  <style>
+    :root {
+      --sky-top: #8fd3ff;
+      --sky-bottom: #e8fbff;
+      --ground: #92d36e;
+      --text: #15304a;
+      --card: rgba(255, 255, 255, 0.88);
+      --warm: #ff8a5b;
+      --cool: #46b5ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: "Trebuchet MS", "Comic Sans MS", sans-serif;
+      background: linear-gradient(var(--sky-top), var(--sky-bottom));
+      color: var(--text);
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .sun {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff5b0, #ffcd45 60%);
+      box-shadow: 0 0 50px rgba(255, 223, 97, 0.9);
+      animation: pulse 3s infinite ease-in-out;
+      z-index: 0;
+    }
+
+    .cloud {
+      position: fixed;
+      width: 160px;
+      height: 52px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 40px;
+      filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.08));
+      animation: drift linear infinite;
+      z-index: 0;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .cloud::before {
+      width: 70px;
+      height: 70px;
+      left: 18px;
+      top: -32px;
+    }
+
+    .cloud::after {
+      width: 92px;
+      height: 92px;
+      left: 58px;
+      top: -45px;
+    }
+
+    .ground {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 26vh;
+      background:
+        radial-gradient(circle at 8% 80%, #87cf6f 0 32px, transparent 32px),
+        radial-gradient(circle at 48% 92%, #81c965 0 40px, transparent 40px),
+        radial-gradient(circle at 82% 88%, #7cc45f 0 36px, transparent 36px),
+        linear-gradient(var(--ground), #74b94e);
+      z-index: 0;
+    }
+
+    .hud {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(96vw, 980px);
+      background: var(--card);
+      border: 3px solid #ffffff;
+      border-radius: 24px;
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      z-index: 4;
+      box-shadow: 0 10px 22px rgba(21, 48, 74, 0.22);
+    }
+
+    .title {
+      font-size: clamp(18px, 3.2vw, 30px);
+      margin: 0;
+      letter-spacing: 0.6px;
+    }
+
+    .score,
+    .target {
+      font-size: clamp(16px, 2.8vw, 24px);
+      background: #fff;
+      border-radius: 16px;
+      padding: 8px 12px;
+      border: 2px solid #d8ecff;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .instruction {
+      position: fixed;
+      top: 102px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 860px);
+      z-index: 4;
+      text-align: center;
+      font-size: clamp(18px, 3vw, 32px);
+      font-weight: 800;
+      color: #0d4f77;
+      text-shadow: 0 2px 0 #fff;
+    }
+
+    .play-area {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .balloon {
+      position: absolute;
+      width: clamp(78px, 10vw, 120px);
+      aspect-ratio: 0.8;
+      border-radius: 52% 52% 50% 50%;
+      border: 3px solid rgba(255, 255, 255, 0.82);
+      color: #fff;
+      font-size: clamp(38px, 6vw, 54px);
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      text-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+      box-shadow: inset -12px -10px 20px rgba(0, 0, 0, 0.15), 0 10px 20px rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      pointer-events: auto;
+      transform-origin: center;
+      animation: wiggle 2.2s ease-in-out infinite;
+      transition: transform 0.2s ease;
+    }
+
+    .balloon::after {
+      content: "";
+      position: absolute;
+      bottom: -74px;
+      left: 50%;
+      width: 2px;
+      height: 74px;
+      background: rgba(50, 58, 77, 0.4);
+      transform: translateX(-50%);
+    }
+
+    .balloon:active { transform: scale(0.94); }
+
+    .burst {
+      animation: burst 340ms ease forwards;
+    }
+
+    .celebrate {
+      position: fixed;
+      inset: 0;
+      display: none;
+      place-items: center;
+      z-index: 5;
+      pointer-events: none;
+      font-size: clamp(44px, 9vw, 102px);
+      color: #fff;
+      text-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+      font-weight: 900;
+      background: radial-gradient(circle, rgba(255, 222, 87, 0.35), rgba(255, 255, 255, 0));
+      animation: fadeOut 1100ms forwards;
+    }
+
+    .button-bar {
+      position: fixed;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: min(94vw, 700px);
+    }
+
+    button {
+      border: 0;
+      border-radius: 20px;
+      padding: 12px 18px;
+      font-size: clamp(15px, 2.4vw, 22px);
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+      min-width: 150px;
+    }
+
+    .speak { background: linear-gradient(135deg, #fd8f59, #ff5f4d); }
+    .new-game { background: linear-gradient(135deg, #4bb7ff, #2f81fd); }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-3deg) translateY(0); }
+      50% { transform: rotate(3deg) translateY(-4px); }
+    }
+
+    @keyframes burst {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.35); opacity: 0; }
+    }
+
+    @keyframes drift {
+      from { transform: translateX(-180px); }
+      to { transform: translateX(calc(100vw + 220px)); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    @keyframes fadeOut {
+      0% { opacity: 0; }
+      12% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @media (max-width: 760px) {
+      .hud {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 8px;
+      }
+
+      .instruction { top: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sun" aria-hidden="true"></div>
+  <div class="cloud" style="top: 42px; animation-duration: 23s;"></div>
+  <div class="cloud" style="top: 120px; animation-duration: 27s; animation-delay: -11s; opacity: 0.75;"></div>
+  <div class="cloud" style="top: 190px; animation-duration: 31s; animation-delay: -16s; opacity: 0.68;"></div>
+  <div class="ground" aria-hidden="true"></div>
+
+  <main>
+    <section class="hud" aria-label="Game information">
+      <h1 class="title">Alphabet Balloon Adventure</h1>
+      <div id="score" class="score">Stars: 0</div>
+      <div id="target" class="target">ढूंढो: A</div>
+    </section>
+
+    <div id="instruction" class="instruction">A अक्षर वाला गुब्बारा दबाओ</div>
+
+    <section id="playArea" class="play-area" aria-live="polite"></section>
+
+    <div class="button-bar">
+      <button id="speakBtn" class="speak" type="button">अक्षर सुनो</button>
+      <button id="newGameBtn" class="new-game" type="button">नई राउंड</button>
+    </div>
+  </main>
+
+  <div id="celebrate" class="celebrate">शाबाश!</div>
+
+  <script>
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const balloonColors = [
+      "linear-gradient(145deg, #ff9f7f, #ff5f5f)",
+      "linear-gradient(145deg, #ffd76a, #ff9f3f)",
+      "linear-gradient(145deg, #88e17d, #2dbf7d)",
+      "linear-gradient(145deg, #69d9ff, #2e9bff)",
+      "linear-gradient(145deg, #d7a4ff, #9c6eff)",
+      "linear-gradient(145deg, #ffa1d1, #ff6fa9)"
+    ];
+
+    const playArea = document.getElementById("playArea");
+    const targetEl = document.getElementById("target");
+    const instructionEl = document.getElementById("instruction");
+    const scoreEl = document.getElementById("score");
+    const speakBtn = document.getElementById("speakBtn");
+    const newGameBtn = document.getElementById("newGameBtn");
+    const celebrate = document.getElementById("celebrate");
+
+    let score = 0;
+    let targetLetter = "A";
+    let balloons = [];
+    let speechReady = "speechSynthesis" in window;
+    let hindiVoice = null;
+
+    function randomBetween(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function pickLetters(count = 6) {
+      const bag = new Set();
+      while (bag.size < count) {
+        bag.add(letters[Math.floor(Math.random() * letters.length)]);
+      }
+      const picks = Array.from(bag);
+      targetLetter = picks[Math.floor(Math.random() * picks.length)];
+      return picks;
+    }
+
+    function loadHindiVoice() {
+      if (!speechReady) return;
+      const voices = window.speechSynthesis.getVoices();
+      hindiVoice = voices.find((voice) => voice.lang && voice.lang.toLowerCase().startsWith("hi")) || null;
+    }
+
+    function speak(text) {
+      if (!speechReady) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "hi-IN";
+      if (hindiVoice) utterance.voice = hindiVoice;
+      utterance.rate = 0.9;
+      utterance.pitch = 1.2;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function playTone(type, frequency, duration) {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+      osc.onended = () => ctx.close();
+    }
+
+    function celebrateMoment(message) {
+      celebrate.textContent = message;
+      celebrate.style.display = "grid";
+      celebrate.style.animation = "none";
+      void celebrate.offsetWidth;
+      celebrate.style.animation = "fadeOut 1100ms forwards";
+      setTimeout(() => { celebrate.style.display = "none"; }, 1050);
+    }
+
+    function updateHUD() {
+      targetEl.textContent = `ढूंढो: ${targetLetter}`;
+      instructionEl.textContent = `${targetLetter} अक्षर वाला गुब्बारा दबाओ`;
+      scoreEl.textContent = `स्टार्स: ${score}`;
+    }
+
+    function makeBalloon(letter, index) {
+      const el = document.createElement("button");
+      el.className = "balloon";
+      el.type = "button";
+      el.textContent = letter;
+      el.style.background = balloonColors[index % balloonColors.length];
+
+      const width = Math.min(window.innerWidth - 110, 1080);
+      const height = Math.max(window.innerHeight * 0.5, 260);
+      const x = randomBetween(18, width);
+      const y = randomBetween(190, height);
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.animationDelay = `${randomBetween(-2.2, 0)}s`;
+
+      el.addEventListener("click", () => handleGuess(el, letter));
+      playArea.appendChild(el);
+      balloons.push(el);
+    }
+
+    function handleGuess(el, letter) {
+      if (letter === targetLetter) {
+        score += 1;
+        playTone("triangle", 780, 0.2);
+        setTimeout(() => playTone("triangle", 1020, 0.2), 120);
+        celebrateMoment(score % 5 === 0 ? "सुपर स्टार!" : "शाबाश!");
+        el.classList.add("burst");
+        setTimeout(() => startRound(), 260);
+      } else {
+        playTone("sawtooth", 210, 0.16);
+        celebrateMoment("फिर कोशिश करो");
+        speak(`${targetLetter} अक्षर ढूंढो`);
+      }
+      updateHUD();
+    }
+
+    function clearBalloons() {
+      balloons.forEach((balloon) => balloon.remove());
+      balloons = [];
+    }
+
+    function startRound() {
+      clearBalloons();
+      const picks = pickLetters(6);
+      picks.forEach((letter, index) => makeBalloon(letter, index));
+      updateHUD();
+      speak(`क्या तुम ${targetLetter} अक्षर ढूंढ सकते हो?`);
+    }
+
+    speakBtn.addEventListener("click", () => {
+      speak(`यह ${targetLetter} अक्षर है`);
+      playTone("sine", 660, 0.16);
+    });
+
+    newGameBtn.addEventListener("click", () => {
+      score = 0;
+      startRound();
+      celebrateMoment("नया खेल!");
+    });
+
+    window.addEventListener("resize", () => {
+      const currentLetters = balloons.map((b) => b.textContent);
+      clearBalloons();
+      currentLetters.forEach((letter, i) => makeBalloon(letter, i));
+    });
+
+    if (speechReady) {
+      loadHindiVoice();
+      window.speechSynthesis.onvoiceschanged = loadHindiVoice;
+    }
+    startRound();
+  </script>
+</body>
+</html>
